@@ -1,162 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Page with Sidebar</title>
+<%= render "shared/page_header",
+  title: "Semester Overview",
+  subtitle: @semester.name_for_select %>
 
-  <style>
-    .sidebar {
-      width: 250px;
-      height: 100%;
-      padding: 1rem;
-      position: fixed;
-      left: 0;
-      top: 56px; /* Height of the top navbar */
-      overflow-y: auto;
-      background-color: #f8f9fa;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-      z-index: 1020;
-    }
-
-    .sidebar h2, .sidebar h3, .sidebar h5 {
-      color: #343a40;
-    }
-
-    .sidebar a {
-      color: #343a40;
-    }
-
-    .sidebar .btn-primary {
-      background-color: #0d6efd;
-      border-color: #0d6efd;
-      color: #ffffff;
-    }
-
-    @media (max-width: 992px) {
-      .sidebar {
-        display: none;
-      }
-
-      .main-content,
-      .upload-buttons-container {
-        margin-left: 0;
-      }
-    }
-
-    body {
-      overflow-x: hidden;
-    }
-
-    .main-content {
-      flex: 1;
-      border: 2px solid #ffffff;
-      border-radius: 10px;
-      padding: 20px;
-      min-width: 0;
-      overflow-y: visible;
-      overflow-x: hidden;
-    }
-
-    .table-responsive {
-      display: block;
-      width: 100%;
-      overflow-x: auto;
-      overflow-y: hidden;
-      -webkit-overflow-scrolling: touch;
-      margin-bottom: 20px;
-      padding-right: 40px;
-      position: relative;
-    }
-
-    .top-warning {
-      position: fixed;
-      top: 40px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      z-index: 1050;
-    }
-
-    .navbar {
-      z-index: 1030;
-      position: fixed;
-      width: 100%;
-      top: 0;
-      left: 0;
-      right: 0;
-    }
-
-    .container {
-      position: relative;
-      z-index: 1;
-      width: auto;
-      margin-right: 20px;
-    }
-
-    .upload-buttons-container {
-      position: relative;
-      z-index: 1;
-      margin-top: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 20px;
-      margin-left: 250px;
-    }
-
-    .upload-card {
-      width: 300px;
-      margin-bottom: 20px;
-    }
-
-    .tooltip-inner {
-      max-width: 250px;
-      font-size: 0.85rem;
-      line-height: 1.4;
-      text-align: left;
-      padding: 8px 10px;
-    }
-
-    .table {
-      border-collapse: separate;
-      border-spacing: 0;
-      white-space: nowrap;
-    }
-
-    .table thead th {
-      position: sticky;
-      top: 0;
-      background: #f8f9fa;
-      z-index: 5;
-    }
-
-    .table th.sticky-col-1,
-    .table td.sticky-col-1 {
-      position: sticky;
-      left: 0;
-      background: #f8f9fa;
-      z-index: 6; /* higher so it stays above scrolling cells */
-    }
-
-    .table th.sticky-col-2,
-    .table td.sticky-col-2 {
-      position: sticky;
-      left: 98px; /* match width of first column */
-      background: #f8f9fa;
-      z-index: 6;
-    }
-
-    /* Sprint buttons */
-    .sprint-toggle.active {
-      background-color: #0d6efd;
-      color: #ffffff;
-    }
-  </style>
-</head>
-
-<body>
-  <div class="container mt-3">
+  <div class="container mt-3 semesters-show">
     <div class="d-flex">
       <div class="main-content">
 
@@ -180,18 +26,49 @@
 
               <div class="mt-3 mb-3">
                 <h5>Legend:</h5>
-                <ul class="list-inline">
-                  <li class="list-inline-item">
-                    <%= image_tag "check-circle-fill.svg", style: "height:16px" %> Good
+                <ul class="list-inline team-status-legend">
+                  <li class="list-inline-item team-status-legend-item">
+                    <span
+                      class="ui-tooltip"
+                      tabindex="0"
+                      aria-label="Good: everything required is present."
+                      data-tooltip="Good: Everything required is present (no warnings).">
+                      <%= image_tag "check-circle-fill.svg", class: "team-status-icon", alt: "", aria: { hidden: true } %>
+                    </span>
+                    <span>Good</span>
                   </li>
-                  <li class="list-inline-item">
-                    <%= image_tag "exclamation-circle-fill-yellow.svg", style: "height:16px" %> Acceptable
+
+                  <li class="list-inline-item team-status-legend-item">
+                    <span
+                      class="ui-tooltip"
+                      tabindex="0"
+                      aria-label="Acceptable: some data may be missing, but not critical."
+                      data-tooltip="Acceptable: Minor issues or partial data; review if needed.">
+                      <%= image_tag "exclamation-circle-fill-yellow.svg", class: "team-status-icon", alt: "", aria: { hidden: true } %>
+                    </span>
+                    <span>Acceptable</span>
                   </li>
-                  <li class="list-inline-item">
-                    <%= image_tag "exclamation-triangle-fill-red.svg", style: "height:16px" %> Poor
+
+                  <li class="list-inline-item team-status-legend-item">
+                    <span
+                      class="ui-tooltip"
+                      tabindex="0"
+                      aria-label="Poor: action needed."
+                      data-tooltip="Poor: Missing submissions or low scores; action needed.">
+                      <%= image_tag "exclamation-triangle-fill-red.svg", class: "team-status-icon", alt: "", aria: { hidden: true } %>
+                    </span>
+                    <span>Poor</span>
                   </li>
-                  <li class="list-inline-item">
-                    <%= image_tag "question-circle-fill.svg", style: "height:16px" %> No Data
+
+                  <li class="list-inline-item team-status-legend-item">
+                    <span
+                      class="ui-tooltip"
+                      tabindex="0"
+                      aria-label="No data: nothing recorded yet."
+                      data-tooltip="No Data: No submission/metric recorded yet.">
+                      <%= image_tag "question-circle-fill.svg", class: "team-status-icon", alt: "", aria: { hidden: true } %>
+                    </span>
+                    <span>No Data</span>
                   </li>
                 </ul>
               </div>
@@ -214,8 +91,8 @@
               </div>
 
               <!-- TABLE -->
-              <div class="table-responsive">
-                <table class="table table-bordered align-middle text-center">
+              <div class="table-responsive team-status-table-wrap">
+                <table class="table table-bordered align-middle text-center team-status-table">
                   <thead>
                     <tr>
                       <th class="sticky-col-1" rowspan="3">Team Name</th>
@@ -273,12 +150,16 @@
                         <tr>
                           <% if i == 0 %>
                             <td class="sticky-col-1" rowspan="<%= team.students.size %>">
-                              <%= link_to team.name, teams_path(@semester), class: "text-decoration-none fw-semibold" %>
+                              <div class="sticky-cell">
+                                <%= link_to team.name, teams_path(@semester), class: "text-decoration-none fw-semibold" %>
+                              </div>
                             </td>
                           <% end %>
 
-                          <td class="sticky-col-2" style="white-space: nowrap;">
-                            <%= "#{student.name.split.first} #{student.name.split.last&.first}." %>
+                          <td class="sticky-col-2">
+                            <div class="sticky-cell">
+                              <%= "#{student.name.split.first} #{student.name.split.last&.first}." %>
+                            </div>
                           </td>
 
                           <% @sprint_list.each do |sprint| %>
@@ -305,23 +186,33 @@
                                     <% end %>
                                   <% when "PP" %>
                                     <!-- Product Progress — Metric: Cards moved through workflow (To-Do → In-Progress → Done) per team member -->
-                                    <%= image_tag "check-circle-fill.svg", style: "height:16px" %>
+                                    <span class="ui-tooltip" tabindex="0" aria-label="OK" data-tooltip="OK">
+                                      <%= image_tag "check-circle-fill.svg", class: "team-status-icon", alt: "", aria: { hidden: true } %>
+                                    </span>
 
                                   <% when "CBP" %>
                                     <!-- Coding Best Practices — Metric: Count of commits and lines of code changed per team member -->
-                                    <%= image_tag "check-circle-fill.svg", style: "height:16px" %>
+                                    <span class="ui-tooltip" tabindex="0" aria-label="OK" data-tooltip="OK">
+                                      <%= image_tag "check-circle-fill.svg", class: "team-status-icon", alt: "", aria: { hidden: true } %>
+                                    </span>
 
                                   <% when "TSP" %>
                                     <!-- Time Spent Since Progress Check — Metric: Sum of work hours or task updates since last progress check -->
-                                    <%= image_tag "check-circle-fill.svg", style: "height:16px" %>
+                                    <span class="ui-tooltip" tabindex="0" aria-label="OK" data-tooltip="OK">
+                                      <%= image_tag "check-circle-fill.svg", class: "team-status-icon", alt: "", aria: { hidden: true } %>
+                                    </span>
 
                                   <% when "KU", "TS", "CC", "SR", "PF", "D" %>
                                     <!-- N/A metrics — Metric: Not applicable (no direct data collected) -->
-                                    <%= image_tag "question-circle-fill.svg", style: "height:16px" %>
+                                    <span class="ui-tooltip" tabindex="0" aria-label="No data / N/A" data-tooltip="No data / N/A">
+                                      <%= image_tag "question-circle-fill.svg", class: "team-status-icon", alt: "", aria: { hidden: true } %>
+                                    </span>
 
                                   <% else %>
                                     <!-- Unknown rubric type — Metric: Description unavailable -->
-                                    <%= image_tag "question-circle-fill.svg", style: "height:16px" %>
+                                    <span class="ui-tooltip" tabindex="0" aria-label="No data / N/A" data-tooltip="No data / N/A">
+                                      <%= image_tag "question-circle-fill.svg", class: "team-status-icon", alt: "", aria: { hidden: true } %>
+                                    </span>
                                 <% end %>
                               </td>
                             <% end %>
@@ -422,5 +313,3 @@
     document.addEventListener("DOMContentLoaded", initTooltipsAndSprintFilter);
     document.addEventListener("turbo:load", initTooltipsAndSprintFilter);
   </script>
-</body>
-</html>

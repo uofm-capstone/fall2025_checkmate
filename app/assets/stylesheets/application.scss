@@ -17,8 +17,32 @@
 //@import "bootstrap";
 //@import "bootstrap_forms";
 
+@import "base/tokens";
+@import "base/reset";
+@import "base/typography";
+@import "layout/shell";
+@import "layout/topbar";
+@import "layout/sidebar";
+@import "components/card";
+@import "components/badge";
+@import "components/btn";
+@import "components/stat-card";
+@import "components/data-table";
+@import "components/flash";
+@import "components/link-status";
+@import "components/page-header";
+@import "pages/admin_dashboard";
+@import "pages/students_index";
+@import "pages/teams_index";
+@import "pages/semesters_home";
+@import "pages/semesters_status";
+@import "pages/semesters_classlist";
+@import "pages/semesters_show";
+@import "pages/auth_edit";
+@import "pages/auth_login";
+
 body {
-    padding-top: 4rem;
+  padding-top: 0;
   }
 .starter-template {
     padding: 3rem 1.5rem;
@@ -190,3 +214,6 @@ html {
   position: relative;
   z-index: 1100; /* higher than any nearby overlays */
 }
+
+// Controller-scoped stylesheets
+@import "semesters";

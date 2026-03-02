@@ -319,8 +319,8 @@ end
   # --------------------------------------------------------
 
   # Displays semester progress status for all teams/sprints.
-  def status
-    @semester = Semester.find_by(id: params[:id])
+def status
+  @semester = Semester.find_by(id: params[:id])
     return redirect_to(semesters_path) unless @semester
 
     session[:last_viewed_semester_id] = @semester.id
@@ -350,7 +350,7 @@ end
     end
     
     render :show
-  end
+end
 
   # --------------------------------------------------------
   # UPLOAD ADDITIONAL CSV FILES
