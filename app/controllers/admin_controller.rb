@@ -6,7 +6,27 @@ class AdminController < ApplicationController
 
   def dashboard
     @semesters = Semester.all
-    @users = User.all.order(:email)
+    all_users = User.all
+    @users = all_users
+    if params[:search].present?
+      @users = User.where("email ILIKE :search",search: "%#{params[:search]}%").order(:email)
+    else
+      @users = User.all.order(:email)
+    end
+    if params[:role].present?
+      @users = @users.where(role: params[:role])
+    end
+    @users = @users.order(:email)
+    @dashboard_stats = {
+      total_users: @users.size,
+      staff_users: @users.count { |user| user.admin? || user.ta? },
+      students: @users.count(&:student?),
+      semesters: @semesters.size
+    }
+    @login_counts = LoginLog
+      .where("logged_in_at >= ?", 7.days.ago)
+      .group_by_day(:logged_in_at, last: 7)
+      .count
   end
 
   def check_ta_or_admin
