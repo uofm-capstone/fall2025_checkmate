@@ -1,7 +1,9 @@
 Rails.application.routes.draw do
   get 'admin/dashboard'
   root to: 'pages#home'
-  devise_for :users
+  devise_for :users, controllers: {
+  sessions: 'users/sessions'
+}
   # resources :sprints
 
 
@@ -15,6 +17,10 @@ Rails.application.routes.draw do
   get 'semesters/:id/edit', to: 'semesters#edit', as: 'edit_semester'
   get 'semesters/:id', to: 'semesters#show', as: 'semester'
   get 'semesters/:id/status', to: 'semesters#status', as:'semester_status'
+  get 'semesters/:id/status_content', to: 'semesters#status_content', as: 'semester_status_content'
+  get 'semesters/:id/sponsor_responses', to: 'semesters#sponsor_responses', as: 'semester_sponsor_responses'
+  post 'semesters/:id/upload_sponsor_csv', to: 'semesters#upload_sponsor_csv', as: 'upload_sponsor_csv_semester'
+  get 'semesters/:id/sponsor_response_details', to: 'semesters#sponsor_response_details', as: 'semester_sponsor_response_details'
   patch 'semesters/:id', to: 'semesters#update'
   delete 'semesters/:id', to: 'semesters#destroy'
   get 'semesters/:semester_id/team/', to: "semesters#team", as: 'semester_team'
@@ -46,10 +52,6 @@ Rails.application.routes.draw do
   put 'semesters/:semester_id/sprints/:id', to: 'sprints#update'
   get 'semesters/:semester_id/sprints/:id/edit', to: 'sprints#edit', as: 'edit_semester_sprint'
 
-  resources :semesters do
-    post :save_sprints, on: :member
-  end
-
   # Team controller
   resources :teams do
     member do
@@ -69,5 +71,8 @@ Rails.application.routes.draw do
   resources :semesters do
     resources :repositories, only: [:new, :create, :show], controller: 'semesters/repositories'
   end
+
+  get 'users/forced_password_change', to: 'users/forced_password_changes#edit', as: 'forced_password_change'
+  patch 'users/forced_password_change', to: 'users/forced_password_changes#update'
 end
 

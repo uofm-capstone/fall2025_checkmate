@@ -4,6 +4,9 @@ Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
   config.hosts << /\.run\.app\z/
 
+  # allows deployed sites to be a host and not be blocked by rails' security features
+  config.hosts << /.*\.us-central1\.run\.app/
+
   # Show full error reports even in production (for debugging only!)
   config.consider_all_requests_local = true
 
@@ -94,12 +97,28 @@ Rails.application.configure do
   # config.logger = ActiveSupport::TaggedLogging.new(Syslog::Logger.new "app-name")
 
   if ENV["RAILS_LOG_TO_STDOUT"].present?
-    
-    logger           = ActiveSupport::Logger.new(STDOUT) 
+    logger           = ActiveSupport::Logger.new(STDOUT)
     logger.formatter = config.log_formatter
     config.logger    = ActiveSupport::TaggedLogging.new(logger)
   end
 
   # Do not dump schema after migrations.
   config.active_record.dump_schema_after_migration = false
+
+  config.action_mailer.raise_delivery_errors = true
+  config.action_mailer.perform_deliveries    = true
+  config.action_mailer.delivery_method       = :smtp
+  config.action_mailer.default_url_options   = {
+    host:     "tag-app-service-1081269285897.us-central1.run.app",
+    protocol: "https"
+  }
+  config.action_mailer.smtp_settings = {
+    address:              "smtp.sendgrid.net",
+    port:                 587,
+    domain:               "tag-app-service-1081269285897.us-central1.run.app",
+    user_name:            "apikey",
+    password:             ENV["SENDGRID_API_KEY"],
+    authentication:       :plain,
+    enable_starttls_auto: true
+  }
 end

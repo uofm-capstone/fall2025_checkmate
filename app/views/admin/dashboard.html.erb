@@ -1,117 +1,117 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <title>Dashboard</title>
-  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
-  <style>
-    .header {
-      background-color: #f8f9fa;
-      padding: 10px 20px;
-      text-align: center;
-      font-size: 22px;
-      color: #333;
-    }
-    .table th, .table td {
-      vertical-align: middle;
-    }
-    .btn-sm {
-      padding: .25rem .5rem;
-      font-size: .875rem;
-      line-height: 1.5;
-      border-radius: .2rem;
-    }
-    .role-badge {
-      display: inline-block;
-      padding: 0.25em 0.6em;
-      font-size: 75%;
-      font-weight: 700;
-      line-height: 1;
-      text-align: center;
-      white-space: nowrap;
-      vertical-align: baseline;
-      border-radius: 0.25rem;
-      color: white;
-    }
+<%= render "shared/page_header",
+  title: "Admin Dashboard",
+  subtitle: "Manage user access and roles for the current TAG deployment." %>
 
-    .role-admin { background-color: #dc3545; }
-    .role-ta { background-color: #fd7e14; }
-    .role-student { background-color: #28a745; }
-    .role-guest { background-color: #6c757d; }
-    
-    .icon-button {
-    color: #6c757d;
-    background: none;
-    border: none;
-    padding: 0;
-    margin: 0;
-    cursor: pointer;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.2rem;
-    transition: color 0.2s ease;
-  }
+<section class="stat-grid" aria-label="Dashboard summary metrics">
+  <%= render "shared/stat_card", label: "Total Users", value: @dashboard_stats[:total_users] %>
+  <%= render "shared/stat_card", label: "Staff (Admin + TA)", value: @dashboard_stats[:staff_users] %>
+  <%= render "shared/stat_card", label: "Students", value: @dashboard_stats[:students] %>
+  <%= render "shared/stat_card", label: "Semesters", value: @dashboard_stats[:semesters] %>
+</section>
 
-    .icon-button:hover {
-    color: #dc3545;
-  }
-  </style>
 
-</head>
-<body>
-  <div class="header">
-    Dashboard
-    <% if current_user.admin? %>
-      <span class="role-badge role-admin">Admin Access</span>
-    <% elsif current_user.ta? %>
-      <span class="role-badge role-ta">TA Access</span>
+<section class="admin-dashboard__table-card">
+  <div class="ui-card__body">
+  <h2 style="margin-bottom: 10px;">User Management</h2>
+  <%= form_with url: admin_dashboard_path, method: :get, local: true, class: "ui-form" do |f| %>
+    <div style="display: flex; gap: 10px; align-items: center;">
+      <%= f.text_field :search,
+            value: params[:search],
+            placeholder: "Search users by email or name...",
+            class: "ui-input",
+            style: "flex: 1;" %>
+      <%= f.select :role,
+            options_for_select([
+              ["All Roles", ""],
+              ["Admin", "admin"],
+              ["TA", "ta"],
+              ["Student", "student"]
+            ], params[:role]),
+            {},
+            class: "ui-input" %>
+      <%= f.submit "Filter", class: "btn btn-primary" %>
+      <%= link_to "Clear",
+            admin_dashboard_path,
+            class: "btn btn-secondary" %>
+    </div>
     <% end %>
   </div>
-
-  <div class="container mt-4">
-    <h2>User Management</h2>
-    <table class="table">
-      <thead class='text-center' style='background-color: #0D3182; color: white'>
+  <div class="ui-table-wrap">
+    <table class="table ui-table">
+      <thead class="text-center">
         <tr>
           <th>ID</th>
           <th>Email</th>
           <th>Role</th>
+          <th>Last Logged In</th>
+          <th>Activity Status</th>
           <th>Actions</th>
         </tr>
       </thead>
-      <tbody class='text-center'>
+      <tbody class="text-center">
         <% @users.each do |user| %>
           <tr>
             <td><%= user.id %></td>
             <td><%= user.email %></td>
+            <td><%= role_badge(user) %></td>
             <td>
-              <%= role_badge(user) %>
+              <%= user.last_login_at ? user.last_login_at.strftime("%Y-%m-%d %H:%M") : "Never" %>
             </td>
-            <td class="d-flex justify-content-center">
-              <% if can? :update, user %>
-                <div class="dropdown mr-2">
-                  <button class="btn btn-sm btn-primary dropdown-toggle" type="button" id="roleDropdown<%= user.id %>" data-bs-toggle="dropdown" aria-expanded="false">
-                    Change Role
-                  </button>
-                  <ul class="dropdown-menu" aria-labelledby="roleDropdown<%= user.id %>">
-                    <% assignable_roles_for(user, current_user).each do |role| %>
-                      <li>
-                        <%= button_to role.titleize, admin_update_role_path(user, role: role), method: :patch, class: "dropdown-item" %>
-                      </li>
-                    <% end %>
-                  </ul>
-                </div>
+            <td>
+              <% if user.is_active %>
+                <span style="color: green; font-weight: bold;">✔</span>
+              <% else %>
+                <span style="color: red; font-weight: bold;">✖</span>
               <% end %>
+            </td>
+            <td>
+              <div class="admin-dashboard__actions">
+                <% if can? :update, user %>
+                  <div class="dropdown">
+                    <button class="btn btn-sm btn-ui-primary dropdown-toggle" type="button" id="roleDropdown<%= user.id %>" data-bs-toggle="dropdown" aria-expanded="false">
+                      Change Role
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="roleDropdown<%= user.id %>">
+                      <% assignable_roles_for(user, current_user).each do |role| %>
+                        <li>
+                          <%= button_to role.titleize, admin_update_role_path(user, role: role), method: :patch, class: "dropdown-item" %>
+                        </li>
+                      <% end %>
+                    </ul>
+                  </div>
+                <% end %>
 
-              <% if can? :destroy, user %>
-                <%= button_to "", admin_delete_user_path(user), method: :delete, data: { confirm: 'Are you sure?' }, class: "icon-button btn bi bi-trash-fill" %>
-              <% end %>
+                <% if can? :destroy, user %>
+                  <%= button_to admin_delete_user_path(user),
+                        method: :delete,
+                        data: { confirm: 'Are you sure?' },
+                        class: "icon-button",
+                        form: { class: "d-inline" },
+                        aria: { label: "Delete user #{user.email}" } do %>
+                    <i class="bi bi-trash-fill" aria-hidden="true"></i>
+                  <% end %>
+                <% end %>
+              </div>
             </td>
           </tr>
         <% end %>
       </tbody>
     </table>
   </div>
-</body>
-</html>
+</section>
+<p></p>
+<section class="admin-dashboard__chart-card ui-card__body mb-4">
+  <h3>Login Activity (Last 7 Days)</h3>
+  <%= column_chart @login_counts,
+  height: "300px",
+  colors: ["#2563eb"],
+  xtitle: "Date",
+  ytitle: "Logins",
+  library: {
+    plugins: {
+      legend: { display: false }},
+    scales: {
+      x: {grid: { display: false }},
+      y: {beginAtZero: true}}}
+  %>
+</section>
